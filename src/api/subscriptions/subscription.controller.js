@@ -1,0 +1,42 @@
+const { StatusCodes } = require('http-status-codes');
+const subscriptionService = require('./subscription.service');
+const asyncHandler = require('../../utils/asyncHandler');
+const ApiResponse = require('../../utils/ApiResponse');
+const jwt = require('jsonwebtoken');
+
+class SubscriptionController {
+    createSubscription = asyncHandler(async (req, res) => {
+        const { subscription, isNew } = await subscriptionService.createSubscription(req.body);
+
+        const token = jwt.sign(
+            { id: subscription._id, email: subscription.email },
+            process.env.JWT_SECRET,
+            { expiresIn: '1h' }
+        );
+
+        const responseData = { subscription, token };
+        let message = 'Subscription created successfully';
+
+        if (!isNew) {
+            message = 'Subscription updated successfully';
+            responseData.isReturning = true;
+        }
+
+        res.status(StatusCodes.CREATED).json(
+            new ApiResponse(
+                StatusCodes.CREATED,
+                responseData,
+                message
+            )
+        );
+    });
+
+    getAllSubscriptions = asyncHandler(async (req, res) => {
+        const subscriptions = await subscriptionService.getAllSubscriptions();
+        res.status(StatusCodes.OK).json(
+            new ApiResponse(StatusCodes.OK, subscriptions)
+        );
+    });
+}
+
+module.exports = new SubscriptionController();
