@@ -18,6 +18,16 @@ const subscriptionSchema = new Schema({
         required: [true, 'Name is required'],
         trim: true,
     },
+    domain: {
+        type: String,
+        required: [true, 'Merchand Id is required'],
+        trim: true,
+    },
+    merchand_id: {
+        type: Object,
+        required: [true, 'Merchand Id is required'],
+        trim: true,
+    },
     terms_conditions: {
         type: Boolean,
         required: [true, 'Accept Terms is required'],
