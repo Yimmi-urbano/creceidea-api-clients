@@ -4,6 +4,7 @@ class ApiResponse {
         this.token = data.token;
         this.isReturn = data.isReturning;
         this.message = message;
+        this.data = data;
         this.success = statusCode < 400;
     }
 }

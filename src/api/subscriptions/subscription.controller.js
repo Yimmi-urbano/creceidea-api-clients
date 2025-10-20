@@ -31,10 +31,17 @@ class SubscriptionController {
         );
     });
 
-    getAllSubscriptions = asyncHandler(async (req, res) => {
-        const subscriptions = await subscriptionService.getAllSubscriptions();
+    getAllSubscriptionsByMerchandId = asyncHandler(async (req, res) => {
+        const { merchandId } = req.params;
+
+        const subscriptions = await subscriptionService.getAllByMerchandId(merchandId);
+
         res.status(StatusCodes.OK).json(
-            new ApiResponse(StatusCodes.OK, subscriptions)
+            new ApiResponse(
+                StatusCodes.OK,
+                subscriptions,
+                'Suscripciones obtenidas correctamente.'
+            )
         );
     });
 }
