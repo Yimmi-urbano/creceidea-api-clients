@@ -9,12 +9,12 @@ class SubscriptionController {
         const { subscription, isNew } = await subscriptionService.createSubscription(req.body);
 
         const token = jwt.sign(
-            { id: subscription._id, email: subscription.email },
+            { id: subscription._id, email: subscription.email, merchandId: subscription.merchand_id.id },
             process.env.JWT_SECRET,
             { expiresIn: '1h' }
         );
 
-        const responseData = { subscription, token };
+        const responseData = { token };
         let message = 'Subscription created successfully';
 
         if (!isNew) {
