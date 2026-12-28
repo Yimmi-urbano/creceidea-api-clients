@@ -7,5 +7,6 @@ const authRouter = require('../api/auth');
 
 router.use('/subscriptions', subscriptionsRouter);
 router.use('/auth', authRouter);
+router.use('/customers', require('../api/customers'));
 
 module.exports = router;
