@@ -34,7 +34,9 @@ class SubscriptionController {
     getAllSubscriptionsByMerchandId = asyncHandler(async (req, res) => {
         const { merchandId } = req.params;
 
-        const subscriptions = await subscriptionService.getAllByMerchandId(merchandId);
+        // Solo los de la tienda ya validada, aunque pidan otro identificador.
+        const subscriptions = (await subscriptionService.getAllByMerchandId(merchandId))
+            .filter((item) => item.merchand_id?.domain === req.domain);
 
         res.status(StatusCodes.OK).json(
             new ApiResponse(

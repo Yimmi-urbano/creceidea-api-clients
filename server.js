@@ -14,6 +14,9 @@ const app = express();
 // Connect to Database
 connectDB();
 
+// Detrás de un proxy (Plesk) los límites se cuentan por la IP real.
+if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PROXY));
+
 // Core Middlewares
 app.use(cors()); // Enable Cross-Origin Resource Sharing
 app.use(helmet()); // Set security-related HTTP response headers
