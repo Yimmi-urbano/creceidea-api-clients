@@ -43,4 +43,13 @@ const changePassword = Joi.object({
     newPassword: password.required().messages({ 'string.min': 'La contraseña nueva necesita al menos 8 caracteres.' }),
 });
 
-module.exports = { register, login, profile, changeEmail, changePassword };
+const code = Joi.string().trim().pattern(/^\d{6}$/).required().messages({ 'string.pattern.base': 'El código tiene 6 números.', 'string.empty': 'Escribe el código.' });
+const verify = Joi.object({ code });
+const forgot = Joi.object({ email: email.required() });
+const reset = Joi.object({
+    email: email.required(),
+    code,
+    newPassword: password.required().messages({ 'string.min': 'La contraseña nueva necesita al menos 8 caracteres.' }),
+});
+
+module.exports = { register, login, profile, changeEmail, changePassword, verify, forgot, reset };

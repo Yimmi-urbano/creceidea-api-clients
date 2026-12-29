@@ -25,6 +25,13 @@ const customerSchema = new mongoose.Schema({
     termsAcceptedAt: { type: Date, required: true },
     // Al cambiar la contraseña sube y las sesiones anteriores dejan de servir.
     tokenVersion: { type: Number, default: 0 },
+    // Solo con el correo comprobado se muestran las compras hechas como invitado.
+    emailVerifiedAt: Date,
+    // Código de un solo uso: se guarda su huella, nunca el código.
+    otp: {
+        type: { purpose: String, email: String, hash: String, expiresAt: Date, sentAt: Date, attempts: Number },
+        select: false,
+    },
     lastLogin: Date,
 }, { timestamps: true });
 
@@ -40,7 +47,7 @@ customerSchema.methods.matches = function (password) {
 
 customerSchema.methods.profile = function () {
     const { _id, email, firstName, lastName, typeDoc, numberDoc, phone, phoneCountryIso, streetAddress, receipt, marketing } = this;
-    return { id: String(_id), email, firstName, lastName, typeDoc, numberDoc, phone, phoneCountryIso, streetAddress, receipt, marketing: Boolean(marketing?.accepted) };
+    return { id: String(_id), email, emailVerified: Boolean(this.emailVerifiedAt), firstName, lastName, typeDoc, numberDoc, phone, phoneCountryIso, streetAddress, receipt, marketing: Boolean(marketing?.accepted) };
 };
 
 module.exports = mongoose.model('Customer', customerSchema);
