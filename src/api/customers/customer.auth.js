@@ -10,7 +10,11 @@ const secret = () => {
 };
 
 const sign = (customer) => jwt.sign(
-    { sub: String(customer._id), domain: customer.domain, version: customer.tokenVersion, kind: 'customer' },
+    {
+        sub: String(customer._id), domain: customer.domain, version: customer.tokenVersion, kind: 'customer',
+        // La API de pedidos usa este correo para mostrar las compras hechas como invitado.
+        ...(customer.emailVerifiedAt ? { verifiedEmail: customer.email } : {}),
+    },
     secret(),
     { algorithm: 'HS256', expiresIn: config.customerJwt.expiresIn },
 );

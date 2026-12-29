@@ -10,6 +10,10 @@ const config = {
         secret: process.env.CUSTOMER_JWT_SECRET,
         expiresIn: process.env.CUSTOMER_JWT_EXPIRES_IN || '7d',
     },
+    mail: {
+        url: process.env.MAIL_API_URL,
+        key: process.env.MAIL_SERVICE_KEY,
+    },
     jwt: {
         secret: process.env.JWT_SECRET,
         expiresIn: process.env.JWT_EXPIRES_IN || '1h',
