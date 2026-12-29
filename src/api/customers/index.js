@@ -4,6 +4,7 @@ const Customer = require('./customer.model');
 const schema = require('./customer.validation');
 const { sign, withDomain, requireCustomer } = require('./customer.auth');
 const { sendCode, useCode, ensureMail } = require('./customer.otp');
+const { createStoreOwnerMiddleware } = require('../../middlewares/storeOwner');
 const validate = require('../../middlewares/validate');
 const asyncHandler = require('../../utils/asyncHandler');
 const ApiError = require('../../utils/ApiError');
@@ -19,7 +20,15 @@ const codeLimit = limit(30, 'Demasiados intentos. Espera 15 minutos.');
 const send = (res, data, status = 200) => res.status(status).json({ success: true, data });
 const taken = () => new ApiError(409, 'Ya hay una cuenta con ese correo.');
 
+const requireOwner = createStoreOwnerMiddleware({ domainsUrl: process.env.AUTH_DOMAINS_URL || 'https://api-domain.creceidea.pe/domains/my/domain' });
+
 router.use(withDomain);
+
+// Cuentas de compradores de la tienda, solo para su dueño.
+router.get('/store', requireOwner, asyncHandler(async (req, res) => {
+    const customers = await Customer.find({ domain: req.domain }).sort({ createdAt: -1 }).limit(5000);
+    send(res, { customers: customers.map((customer) => ({ ...customer.profile(), createdAt: customer.createdAt })) });
+}));
 
 router.post('/register', registerLimit, validate(schema.register), asyncHandler(async (req, res) => {
     const { acceptTerms, marketing, ...data } = req.body;
